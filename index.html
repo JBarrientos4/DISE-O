@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infografía: Attention Is All You Need</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f1f5f9;
+        }
+
+        .gradient-text {
+            background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: #38bdf8;
+        }
+
+        .architecture-node {
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .node-attention { background-color: #0ea5e9; color: white; }
+        .node-ff { background-color: #8b5cf6; color: white; }
+        .node-norm { background-color: #64748b; color: white; }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+
+    <!-- Header Section -->
+    <header class="max-w-6xl mx-auto text-center mb-16">
+        <h1 class="text-4xl md:text-6xl font-extrabold mb-4 gradient-text">Attention Is All You Need</h1>
+        <p class="text-xl text-slate-400 mb-6 italic">Vaswani et al. (2017) - El nacimiento del Transformer</p>
+        <div class="flex flex-wrap justify-center gap-4 text-sm">
+            <span class="px-3 py-1 bg-blue-900/50 rounded-full border border-blue-500/30">NLP</span>
+            <span class="px-3 py-1 bg-purple-900/50 rounded-full border border-purple-500/30">Deep Learning</span>
+            <span class="px-3 py-1 bg-slate-800 rounded-full border border-slate-700">Google Brain / Research</span>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
+        
+        <!-- Columna 1: El Problema y la Solución -->
+        <div class="space-y-8">
+            <section class="card p-6 rounded-2xl">
+                <div class="flex items-center mb-4">
+                    <i class="fas fa-exclamation-triangle text-amber-400 text-2xl mr-3"></i>
+                    <h2 class="text-xl font-bold">El Problema</h2>
+                </div>
+                <p class="text-slate-300 text-sm leading-relaxed">
+                    Antes del Transformer, dominaban las <strong>RNN (LSTM/GRU)</strong> y <strong>CNN</strong>. 
+                    <br><br>
+                    <strong>Limitaciones:</strong>
+                </p>
+                <ul class="list-disc list-inside mt-3 text-sm text-slate-400 space-y-2">
+                    <li>Secuencialidad: No se puede paralelizar.</li>
+                    <li>Olvido: Dificultad para recordar dependencias a larga distancia.</li>
+                    <li>Costo: Entrenamiento lento en secuencias largas.</li>
+                </ul>
+            </section>
+
+            <section class="card p-6 rounded-2xl border-l-4 border-l-sky-500">
+                <div class="flex items-center mb-4">
+                    <i class="fas fa-lightbulb text-sky-400 text-2xl mr-3"></i>
+                    <h2 class="text-xl font-bold">La Innovación</h2>
+                </div>
+                <p class="text-slate-300 text-sm">
+                    Elimina la recursividad por completo. Propone una arquitectura basada <strong>únicamente en mecanismos de atención</strong> para modelar dependencias globales.
+                </p>
+                <div class="mt-4 p-3 bg-sky-950/30 rounded border border-sky-500/20 text-xs italic">
+                    "La atención permite al modelo enfocarse en partes relevantes de la entrada sin importar su posición."
+                </div>
+            </section>
+        </div>
+
+        <!-- Columna 2: Arquitectura del Transformer -->
+        <div class="card p-6 rounded-2xl md:scale-105 border-t-4 border-t-indigo-500">
+            <h2 class="text-2xl font-bold text-center mb-8">Arquitectura del Modelo</h2>
+            
+            <div class="space-y-4">
+                <!-- Decoder Block -->
+                <div class="border-2 border-dashed border-indigo-500/30 p-4 rounded-xl">
+                    <span class="text-[10px] uppercase tracking-widest text-indigo-400 font-bold">Decoder (Salida)</span>
+                    <div class="architecture-node node-norm">Linear & Softmax</div>
+                    <div class="architecture-node node-ff">Feed Forward</div>
+                    <div class="architecture-node node-attention">Encoder-Decoder Attention</div>
+                    <div class="architecture-node node-attention">Masked Multi-Head Attention</div>
+                    <div class="architecture-node node-norm">Add & Norm</div>
+                </div>
+
+                <div class="flex justify-center">
+                    <i class="fas fa-arrow-up text-indigo-500"></i>
+                </div>
+
+                <!-- Encoder Block -->
+                <div class="border-2 border-dashed border-sky-500/30 p-4 rounded-xl">
+                    <span class="text-[10px] uppercase tracking-widest text-sky-400 font-bold">Encoder (Entrada)</span>
+                    <div class="architecture-node node-ff">Feed Forward</div>
+                    <div class="architecture-node node-attention">Multi-Head Self-Attention</div>
+                    <div class="architecture-node node-norm">Add & Norm</div>
+                </div>
+
+                <!-- Bottom elements -->
+                <div class="grid grid-cols-2 gap-2 mt-4">
+                    <div class="bg-slate-700 p-2 rounded text-[10px] text-center">Positional Encoding</div>
+                    <div class="bg-slate-700 p-2 rounded text-[10px] text-center">Input Embeddings</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Columna 3: Conceptos Clave y Resultados -->
+        <div class="space-y-8">
+            <section class="card p-6 rounded-2xl">
+                <div class="flex items-center mb-4">
+                    <i class="fas fa-microchip text-purple-400 text-2xl mr-3"></i>
+                    <h2 class="text-xl font-bold">Conceptos Vitales</h2>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <h3 class="text-purple-400 font-semibold text-sm">Scaled Dot-Product Attention</h3>
+                        <p class="text-xs text-slate-400">Calcula la relación entre Query (Q), Key (K) y Value (V).</p>
+                    </div>
+                    <div>
+                        <h3 class="text-purple-400 font-semibold text-sm">Multi-Head Attention</h3>
+                        <p class="text-xs text-slate-400">Permite al modelo atender a información de diferentes subespacios de representación.</p>
+                    </div>
+                    <div>
+                        <h3 class="text-purple-400 font-semibold text-sm">Positional Encoding</h3>
+                        <p class="text-xs text-slate-400">Inyecta información sobre el orden de las palabras, ya que no hay recurrencia.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card p-6 rounded-2xl border-r-4 border-r-emerald-500">
+                <div class="flex items-center mb-4">
+                    <i class="fas fa-chart-line text-emerald-400 text-2xl mr-3"></i>
+                    <h2 class="text-xl font-bold">Resultados</h2>
+                </div>
+                <div class="text-sm space-y-3">
+                    <div class="flex justify-between items-center bg-slate-800 p-2 rounded">
+                        <span>WMT 14 En-De</span>
+                        <span class="font-bold text-emerald-400">28.4 BLEU</span>
+                    </div>
+                    <div class="flex justify-between items-center bg-slate-800 p-2 rounded">
+                        <span>WMT 14 En-Fr</span>
+                        <span class="font-bold text-emerald-400">41.8 BLEU</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 italic mt-2 text-center">
+                        Entrenado en solo 3.5 días usando 8 GPUs P100.
+                    </p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer Stats -->
+    <footer class="max-w-6xl mx-auto mt-16 grid grid-cols-1 md:grid-cols-4 gap-4 text-center">
+        <div class="p-4 bg-slate-800/50 rounded-xl">
+            <div class="text-3xl font-bold text-sky-400">100%</div>
+            <div class="text-xs text-slate-500 uppercase">Paralelizable</div>
+        </div>
+        <div class="p-4 bg-slate-800/50 rounded-xl">
+            <div class="text-3xl font-bold text-purple-400">O(1)</div>
+            <div class="text-xs text-slate-500 uppercase">Longitud de Camino</div>
+        </div>
+        <div class="p-4 bg-slate-800/50 rounded-xl">
+            <div class="text-3xl font-bold text-amber-400">8</div>
+            <div class="text-xs text-slate-500 uppercase">Cabezas de Atención</div>
+        </div>
+        <div class="p-4 bg-slate-800/50 rounded-xl">
+            <div class="text-3xl font-bold text-emerald-400">SOTA</div>
+            <div class="text-xs text-slate-500 uppercase">Estado del Arte 2017</div>
+        </div>
+    </footer>
+
+    <div class="text-center mt-12 text-slate-600 text-xs">
+        Diseñado para resumir el impacto de los Transformers en la IA moderna.
+    </div>
+
+</body>
+</html>
