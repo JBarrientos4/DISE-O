@@ -1,203 +1,330 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Infografía: Attention Is All You Need</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuración personalizada de Tailwind para colores de U. Continental y Modo Oscuro -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        uc: {
+                            blue: '#002D54', /* Azul Marino Continental */
+                            cyan: '#00A4E0', /* Celeste Continental */
+                            bgLight: '#F0F4F8',
+                            bgDark: '#090E17',
+                            cardLight: '#FFFFFF',
+                            cardDark: '#121C2B',
+                            borderLight: '#E2E8F0',
+                            borderDark: '#1E293B'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
-        
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Fira+Code:wght@400;600&display=swap');
+
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: #0f172a;
-            color: #f1f5f9;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
 
-        .gradient-text {
-            background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc);
+        .math-font {
+            font-family: 'Fira Code', monospace;
+        }
+
+        /* Bento Box Styling */
+        .bento-card {
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .bento-card:hover {
+            transform: translateY(-4px);
+        }
+
+        /* Efectos visuales de gradientes */
+        .text-gradient-uc {
+            background: linear-gradient(135deg, #00A4E0 0%, #002D54 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .dark .text-gradient-uc {
+            background: linear-gradient(135deg, #00A4E0 0%, #60A5FA 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
-        .card {
-            background: rgba(30, 41, 59, 0.7);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            transition: transform 0.3s ease, border-color 0.3s ease;
-        }
-
-        .card:hover {
-            transform: translateY(-5px);
-            border-color: #38bdf8;
-        }
-
-        .architecture-node {
-            padding: 0.75rem;
-            border-radius: 0.5rem;
-            text-align: center;
+        /* Image Placeholder Styling */
+        .img-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(0, 164, 224, 0.1);
+            border: 2px dashed rgba(0, 164, 224, 0.4);
+            border-radius: 0.75rem;
+            color: #00A4E0;
             font-weight: 600;
-            font-size: 0.8rem;
-            margin-bottom: 0.5rem;
+            text-align: center;
+            padding: 1rem;
+            font-size: 0.875rem;
         }
-
-        .node-attention { background-color: #0ea5e9; color: white; }
-        .node-ff { background-color: #8b5cf6; color: white; }
-        .node-norm { background-color: #64748b; color: white; }
+        .dark .img-placeholder {
+            background-color: rgba(0, 164, 224, 0.05);
+            border-color: rgba(0, 164, 224, 0.3);
+            color: #38bdf8;
+        }
     </style>
 </head>
-<body class="p-4 md:p-10">
+<body class="bg-uc-bgLight text-slate-800 dark:bg-uc-bgDark dark:text-slate-100 p-4 md:p-8 lg:p-12 min-h-screen">
 
-    <!-- Header Section -->
-    <header class="max-w-6xl mx-auto text-center mb-16">
-        <h1 class="text-4xl md:text-6xl font-extrabold mb-4 gradient-text">Attention Is All You Need</h1>
-        <p class="text-xl text-slate-400 mb-6 italic">Vaswani et al. (2017) - El nacimiento del Transformer</p>
-        <div class="flex flex-wrap justify-center gap-4 text-sm">
-            <span class="px-3 py-1 bg-blue-900/50 rounded-full border border-blue-500/30">NLP</span>
-            <span class="px-3 py-1 bg-purple-900/50 rounded-full border border-purple-500/30">Deep Learning</span>
-            <span class="px-3 py-1 bg-slate-800 rounded-full border border-slate-700">Google Brain / Research</span>
-        </div>
-    </header>
-
-    <main class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
+    <div class="max-w-6xl mx-auto">
         
-        <!-- Columna 1: El Problema y la Solución -->
-        <div class="space-y-8">
-            <section class="card p-6 rounded-2xl">
-                <div class="flex items-center mb-4">
-                    <i class="fas fa-exclamation-triangle text-amber-400 text-2xl mr-3"></i>
-                    <h2 class="text-xl font-bold">El Problema</h2>
-                </div>
-                <p class="text-slate-300 text-sm leading-relaxed">
-                    Antes del Transformer, dominaban las <strong>RNN (LSTM/GRU)</strong> y <strong>CNN</strong>. 
-                    <br><br>
-                    <strong>Limitaciones:</strong>
-                </p>
-                <ul class="list-disc list-inside mt-3 text-sm text-slate-400 space-y-2">
-                    <li>Secuencialidad: No se puede paralelizar.</li>
-                    <li>Olvido: Dificultad para recordar dependencias a larga distancia.</li>
-                    <li>Costo: Entrenamiento lento en secuencias largas.</li>
-                </ul>
-            </section>
-
-            <section class="card p-6 rounded-2xl border-l-4 border-l-sky-500">
-                <div class="flex items-center mb-4">
-                    <i class="fas fa-lightbulb text-sky-400 text-2xl mr-3"></i>
-                    <h2 class="text-xl font-bold">La Innovación</h2>
-                </div>
-                <p class="text-slate-300 text-sm">
-                    Elimina la recursividad por completo. Propone una arquitectura basada <strong>únicamente en mecanismos de atención</strong> para modelar dependencias globales.
-                </p>
-                <div class="mt-4 p-3 bg-sky-950/30 rounded border border-sky-500/20 text-xs italic">
-                    "La atención permite al modelo enfocarse en partes relevantes de la entrada sin importar su posición."
-                </div>
-            </section>
+        <!-- Toggle Modo Oscuro / Claro -->
+        <div class="flex justify-end mb-4">
+            <button id="theme-toggle" class="p-3 rounded-full bg-white dark:bg-uc-cardDark border border-uc-borderLight dark:border-uc-borderDark shadow-sm hover:shadow-md transition-all text-uc-blue dark:text-uc-cyan focus:outline-none">
+                <i id="theme-icon" class="fas fa-sun text-lg"></i>
+            </button>
         </div>
 
-        <!-- Columna 2: Arquitectura del Transformer -->
-        <div class="card p-6 rounded-2xl md:scale-105 border-t-4 border-t-indigo-500">
-            <h2 class="text-2xl font-bold text-center mb-8">Arquitectura del Modelo</h2>
+        <!-- Sección del Autor y Universidad (Estilo UC) -->
+        <div class="mb-10 p-5 bg-white dark:bg-uc-cardDark border border-uc-borderLight dark:border-uc-borderDark rounded-2xl flex flex-col md:flex-row items-center justify-between gap-6 shadow-lg shadow-uc-blue/5 dark:shadow-black/30 transition-colors">
+            <!-- Bloque Institución -->
+            <div class="flex items-center gap-4 w-full md:w-auto">
+                <!-- Logo Universidad Continental (Imagen Placeholder) -->
+                <div class="flex-shrink-0 w-20 h-20 overflow-hidden rounded-lg bg-white border border-gray-200 flex items-center justify-center p-1">
+                    <div class="text-xs text-center text-uc-blue font-bold leading-tight">
+                        [Imagen de Logo de Universidad Continental]
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-lg font-extrabold text-uc-blue dark:text-white uppercase tracking-wider">Universidad Continental</h3>
+                    <div class="flex items-center gap-2 mt-1">
+                        <div class="p-1.5 bg-uc-cyan/10 rounded border border-uc-cyan/20 text-uc-cyan flex items-center justify-center">
+                            <i class="fas fa-laptop-code text-xs"></i>
+                        </div>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 font-medium">Ingeniería de Sistemas e Informática</p>
+                    </div>
+                </div>
+            </div>
             
-            <div class="space-y-4">
-                <!-- Decoder Block -->
-                <div class="border-2 border-dashed border-indigo-500/30 p-4 rounded-xl">
-                    <span class="text-[10px] uppercase tracking-widest text-indigo-400 font-bold">Decoder (Salida)</span>
-                    <div class="architecture-node node-norm">Linear & Softmax</div>
-                    <div class="architecture-node node-ff">Feed Forward</div>
-                    <div class="architecture-node node-attention">Encoder-Decoder Attention</div>
-                    <div class="architecture-node node-attention">Masked Multi-Head Attention</div>
-                    <div class="architecture-node node-norm">Add & Norm</div>
-                </div>
+            <!-- Divisor -->
+            <div class="hidden md:block w-px h-12 bg-slate-200 dark:bg-uc-borderDark"></div>
 
-                <div class="flex justify-center">
-                    <i class="fas fa-arrow-up text-indigo-500"></i>
+            <!-- Bloque Estudiante / Autor -->
+            <div class="flex items-center gap-4 w-full md:w-auto justify-start md:justify-end border-t border-slate-200 dark:border-uc-borderDark md:border-0 pt-4 md:pt-0">
+                <div class="text-left md:text-right">
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-1 font-bold">Elaborado por / Estudiante</p>
+                    <p class="text-lg font-bold text-uc-blue dark:text-uc-cyan">
+                        Jimmy Barrientos Marquez
+                    </p>
                 </div>
-
-                <!-- Encoder Block -->
-                <div class="border-2 border-dashed border-sky-500/30 p-4 rounded-xl">
-                    <span class="text-[10px] uppercase tracking-widest text-sky-400 font-bold">Encoder (Entrada)</span>
-                    <div class="architecture-node node-ff">Feed Forward</div>
-                    <div class="architecture-node node-attention">Multi-Head Self-Attention</div>
-                    <div class="architecture-node node-norm">Add & Norm</div>
-                </div>
-
-                <!-- Bottom elements -->
-                <div class="grid grid-cols-2 gap-2 mt-4">
-                    <div class="bg-slate-700 p-2 rounded text-[10px] text-center">Positional Encoding</div>
-                    <div class="bg-slate-700 p-2 rounded text-[10px] text-center">Input Embeddings</div>
+                <div class="flex-shrink-0 w-12 h-12 rounded-full bg-uc-bgLight dark:bg-uc-bgDark border border-uc-cyan/30 flex items-center justify-center text-uc-cyan shadow-[0_0_15px_rgba(0,164,224,0.15)]">
+                    <i class="fas fa-user-graduate text-lg"></i>
                 </div>
             </div>
         </div>
 
-        <!-- Columna 3: Conceptos Clave y Resultados -->
-        <div class="space-y-8">
-            <section class="card p-6 rounded-2xl">
-                <div class="flex items-center mb-4">
-                    <i class="fas fa-microchip text-purple-400 text-2xl mr-3"></i>
-                    <h2 class="text-xl font-bold">Conceptos Vitales</h2>
-                </div>
-                <div class="space-y-4">
-                    <div>
-                        <h3 class="text-purple-400 font-semibold text-sm">Scaled Dot-Product Attention</h3>
-                        <p class="text-xs text-slate-400">Calcula la relación entre Query (Q), Key (K) y Value (V).</p>
-                    </div>
-                    <div>
-                        <h3 class="text-purple-400 font-semibold text-sm">Multi-Head Attention</h3>
-                        <p class="text-xs text-slate-400">Permite al modelo atender a información de diferentes subespacios de representación.</p>
-                    </div>
-                    <div>
-                        <h3 class="text-purple-400 font-semibold text-sm">Positional Encoding</h3>
-                        <p class="text-xs text-slate-400">Inyecta información sobre el orden de las palabras, ya que no hay recurrencia.</p>
-                    </div>
-                </div>
-            </section>
+        <!-- Header / Título -->
+        <header class="mb-12 text-center">
+            <div class="inline-block px-4 py-1.5 mb-4 text-xs font-bold text-uc-blue dark:text-uc-cyan bg-uc-cyan/10 border border-uc-cyan/20 rounded-full">
+                NeurIPS 2017 • Google Brain & Research
+            </div>
+            <h1 class="text-4xl md:text-6xl font-extrabold mb-4 text-gradient-uc tracking-tight">
+                Attention Is All You Need
+            </h1>
+            <p class="text-slate-600 dark:text-slate-400 text-lg md:text-xl max-w-2xl mx-auto">
+                El modelo que revolucionó la Inteligencia Artificial reemplazando la recurrencia por mecanismos de <strong>Auto-Atención</strong>.
+            </p>
+        </header>
 
-            <section class="card p-6 rounded-2xl border-r-4 border-r-emerald-500">
-                <div class="flex items-center mb-4">
-                    <i class="fas fa-chart-line text-emerald-400 text-2xl mr-3"></i>
-                    <h2 class="text-xl font-bold">Resultados</h2>
-                </div>
-                <div class="text-sm space-y-3">
-                    <div class="flex justify-between items-center bg-slate-800 p-2 rounded">
-                        <span>WMT 14 En-De</span>
-                        <span class="font-bold text-emerald-400">28.4 BLEU</span>
+        <!-- Bento Grid -->
+        <main class="grid grid-cols-1 md:grid-cols-4 gap-4 md:gap-6 auto-rows-auto">
+
+            <!-- Card 1: El Problema (Span 2) -->
+            <div class="bento-card md:col-span-2 bg-white dark:bg-uc-cardDark border border-uc-borderLight dark:border-uc-borderDark shadow-sm hover:border-uc-cyan/50 dark:hover:border-uc-cyan/50 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="p-2 bg-uc-blue/10 dark:bg-uc-blue/30 rounded-lg text-uc-blue dark:text-uc-cyan">
+                            <i class="fas fa-random"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-slate-800 dark:text-white">El Problema: RNNs y CNNs</h2>
                     </div>
-                    <div class="flex justify-between items-center bg-slate-800 p-2 rounded">
-                        <span>WMT 14 En-Fr</span>
-                        <span class="font-bold text-emerald-400">41.8 BLEU</span>
-                    </div>
-                    <p class="text-[11px] text-slate-400 italic mt-2 text-center">
-                        Entrenado en solo 3.5 días usando 8 GPUs P100.
+                    <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-4">
+                        Los modelos secuenciales (LSTM/GRU) procesaban el texto palabra por palabra. Esto generaba cuellos de botella computacionales y dificultaba retener el contexto en oraciones muy largas.
                     </p>
                 </div>
-            </section>
-        </div>
-    </main>
+                <div class="bg-uc-bgLight dark:bg-uc-bgDark p-4 rounded-xl border border-slate-200 dark:border-uc-borderDark flex justify-between items-center">
+                    <span class="text-slate-500 text-xs font-bold uppercase">Procesamiento Secuencial</span>
+                    <i class="fas fa-arrow-right text-slate-400"></i>
+                    <span class="text-uc-blue dark:text-uc-cyan text-sm font-bold uppercase">100% Paralelizable</span>
+                </div>
+            </div>
 
-    <!-- Footer Stats -->
-    <footer class="max-w-6xl mx-auto mt-16 grid grid-cols-1 md:grid-cols-4 gap-4 text-center">
-        <div class="p-4 bg-slate-800/50 rounded-xl">
-            <div class="text-3xl font-bold text-sky-400">100%</div>
-            <div class="text-xs text-slate-500 uppercase">Paralelizable</div>
-        </div>
-        <div class="p-4 bg-slate-800/50 rounded-xl">
-            <div class="text-3xl font-bold text-purple-400">O(1)</div>
-            <div class="text-xs text-slate-500 uppercase">Longitud de Camino</div>
-        </div>
-        <div class="p-4 bg-slate-800/50 rounded-xl">
-            <div class="text-3xl font-bold text-amber-400">8</div>
-            <div class="text-xs text-slate-500 uppercase">Cabezas de Atención</div>
-        </div>
-        <div class="p-4 bg-slate-800/50 rounded-xl">
-            <div class="text-3xl font-bold text-emerald-400">SOTA</div>
-            <div class="text-xs text-slate-500 uppercase">Estado del Arte 2017</div>
-        </div>
-    </footer>
+            <!-- Card 2: Self-Attention (Span 2) -->
+            <div class="bento-card md:col-span-2 bg-white dark:bg-uc-cardDark border border-uc-borderLight dark:border-uc-borderDark shadow-sm hover:border-uc-cyan/50 dark:hover:border-uc-cyan/50 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="p-2 bg-uc-cyan/10 rounded-lg text-uc-cyan">
+                            <i class="fas fa-eye"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-slate-800 dark:text-white">Auto-Atención (Self-Attention)</h2>
+                    </div>
+                    <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-4">
+                        Permite que el modelo sopese la importancia de <strong>todas las demás palabras</strong> de la oración al procesar una palabra específica, creando conexiones directas (O(1)).
+                    </p>
+                </div>
+                <div class="math-font text-center bg-uc-bgLight dark:bg-uc-bgDark p-4 rounded-xl border border-slate-200 dark:border-uc-borderDark text-sm text-slate-700 dark:text-slate-300 overflow-x-auto">
+                    <span class="text-uc-cyan font-bold">Attention</span>(Q, K, V) = softmax<span class="text-slate-400">(</span><div class="inline-block align-middle text-center mx-1"><div class="border-b border-slate-400 dark:border-slate-600 pb-1 mb-1">Q K<sup>T</sup></div><div>&radic;d<sub>k</sub></div></div><span class="text-slate-400">)</span> V
+                </div>
+            </div>
 
-    <div class="text-center mt-12 text-slate-600 text-xs">
-        Diseñado para resumir el impacto de los Transformers en la IA moderna.
+            <!-- Card 3: Arquitectura (Span 4) -->
+            <div class="bento-card md:col-span-4 bg-white dark:bg-uc-cardDark border border-uc-borderLight dark:border-uc-borderDark shadow-sm">
+                <div class="flex flex-col md:flex-row items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-3">
+                        <i class="fas fa-cubes text-uc-blue dark:text-uc-cyan"></i> La Arquitectura Transformer
+                    </h2>
+                    <span class="mt-2 md:mt-0 px-3 py-1 bg-uc-bgLight dark:bg-uc-bgDark border border-slate-200 dark:border-uc-borderDark rounded-lg text-xs font-mono text-slate-500 dark:text-slate-400">Encoder-Decoder Stack (Nx=6)</span>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <!-- Text Description -->
+                    <div class="space-y-4">
+                        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                            El Transformer se divide en dos componentes principales:
+                        </p>
+                        <ul class="space-y-3 text-sm">
+                            <li class="flex items-start gap-2 text-slate-700 dark:text-slate-300">
+                                <i class="fas fa-check-circle text-uc-cyan mt-1"></i>
+                                <span><strong>Encoder:</strong> Mapea la secuencia de entrada a representaciones continuas. Usa Self-Attention y redes Feed-Forward.</span>
+                            </li>
+                            <li class="flex items-start gap-2 text-slate-700 dark:text-slate-300">
+                                <i class="fas fa-check-circle text-uc-cyan mt-1"></i>
+                                <span><strong>Decoder:</strong> Genera la secuencia de salida usando la información del Encoder y su propio contexto previo (Masked Attention).</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Image Placeholder for Architecture -->
+                    <div class="img-placeholder h-64 w-full relative group">
+                        [Imagen de Arquitectura del Transformer]
+                        <!-- Simulación visual de que es un espacio para imagen -->
+                        <div class="absolute bottom-2 right-2 text-xs bg-uc-blue text-white px-2 py-1 rounded opacity-70 group-hover:opacity-100 transition-opacity">
+                            Figura 1 del Paper
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 4: Positional Encoding (Span 2) -->
+            <div class="bento-card md:col-span-2 bg-white dark:bg-uc-cardDark border border-uc-borderLight dark:border-uc-borderDark shadow-sm">
+                <div class="text-uc-blue dark:text-uc-cyan mb-2 text-xl"><i class="fas fa-wave-square"></i></div>
+                <h3 class="font-bold text-slate-800 dark:text-white mb-2 text-lg">Positional Encoding</h3>
+                <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
+                    Al prescindir de la recurrencia, el modelo no tiene noción del orden espacial o temporal. Se inyectan señales usando funciones de <strong>seno</strong> y <strong>coseno</strong> de diferentes frecuencias a los embeddings de entrada.
+                </p>
+                <div class="h-16 w-full bg-uc-bgLight dark:bg-uc-bgDark rounded-lg flex items-center justify-center overflow-hidden relative border border-slate-200 dark:border-slate-800">
+                    <svg viewBox="0 0 100 20" class="w-full h-full stroke-uc-cyan/60 fill-none" preserveAspectRatio="none">
+                        <path d="M0,10 Q10,0 20,10 T40,10 T60,10 T80,10 T100,10" stroke-width="1.5"></path>
+                    </svg>
+                    <svg viewBox="0 0 100 20" class="w-full h-full stroke-uc-blue/40 dark:stroke-blue-400/40 fill-none absolute top-0 left-0" preserveAspectRatio="none">
+                        <path d="M0,10 Q10,20 20,10 T40,10 T60,10 T80,10 T100,10" stroke-width="1.5"></path>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Card 5: Multi-Head (Span 2) -->
+            <div class="bento-card md:col-span-2 bg-white dark:bg-uc-cardDark border border-uc-borderLight dark:border-uc-borderDark shadow-sm flex flex-col">
+                <div class="text-uc-blue dark:text-uc-cyan mb-2 text-xl"><i class="fas fa-code-branch"></i></div>
+                <h3 class="font-bold text-slate-800 dark:text-white mb-2 text-lg">Multi-Head Attention</h3>
+                <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4 flex-grow">
+                    En lugar de calcular la atención una vez, el modelo proyecta Q, K y V en <strong>h = 8</strong> representaciones diferentes. Luego concatena los resultados, permitiendo atender a diferentes subespacios de representación simultáneamente.
+                </p>
+                <!-- Image Placeholder for Multi-Head Attention -->
+                <div class="img-placeholder h-24 w-full">
+                   [Imagen de Gráfico Multi-Head Attention]
+                </div>
+            </div>
+
+            <!-- Card 6: Resultados (Span 4) -->
+            <div class="bento-card md:col-span-4 bg-gradient-to-br from-uc-blue to-uc-cyan border border-transparent shadow-lg text-white">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="p-2 bg-white/20 rounded-lg text-white backdrop-blur-sm">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold">Rendimiento SOTA (State of the Art)</h2>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-6 text-center hover:bg-white/20 transition-colors">
+                        <div class="text-4xl font-extrabold mb-2 text-white">28.4</div>
+                        <div class="text-xs text-white/80 uppercase tracking-wider font-semibold">BLEU (Inglés a Alemán)</div>
+                        <div class="mt-2 text-[10px] text-white/60">Superó a todos los modelos previos (incluyendo ensamblados).</div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-6 text-center hover:bg-white/20 transition-colors">
+                        <div class="text-4xl font-extrabold mb-2 text-white">41.8</div>
+                        <div class="text-xs text-white/80 uppercase tracking-wider font-semibold">BLEU (Inglés a Francés)</div>
+                        <div class="mt-2 text-[10px] text-white/60">Nuevo récord de un solo modelo.</div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-6 flex flex-col justify-center items-center text-center hover:bg-white/20 transition-colors">
+                        <i class="fas fa-bolt text-3xl text-yellow-300 mb-3"></i>
+                        <div class="text-sm font-bold">Costo Computacional Reducido</div>
+                        <div class="text-xs text-white/80 mt-1">Entrenado en solo 3.5 días usando 8 GPUs P100.</div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+        
+        <footer class="mt-12 text-center text-sm text-slate-500 dark:text-slate-400 pb-8 border-t border-slate-200 dark:border-uc-borderDark pt-6">
+            <p>Infografía académica desarrollada para la Universidad Continental.</p>
+            <p class="text-xs mt-1">Basado en el documento científico "Attention Is All You Need" de Vaswani et al. (2017)</p>
+        </footer>
     </div>
 
+    <!-- Script para Modo Oscuro -->
+    <script>
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        const htmlElement = document.documentElement;
+
+        // Revisar preferencia guardada o preferencia del sistema
+        if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            htmlElement.classList.add('dark');
+            themeIcon.classList.replace('fa-moon', 'fa-sun');
+        } else {
+            htmlElement.classList.remove('dark');
+            themeIcon.classList.replace('fa-sun', 'fa-moon');
+        }
+
+        // Función para cambiar el tema
+        themeToggleBtn.addEventListener('click', function() {
+            if (htmlElement.classList.contains('dark')) {
+                htmlElement.classList.remove('dark');
+                localStorage.setItem('color-theme', 'light');
+                themeIcon.classList.replace('fa-sun', 'fa-moon');
+            } else {
+                htmlElement.classList.add('dark');
+                localStorage.setItem('color-theme', 'dark');
+                themeIcon.classList.replace('fa-moon', 'fa-sun');
+            }
+        });
+    </script>
 </body>
 </html>
